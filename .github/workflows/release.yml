@@ -1,0 +1,43 @@
+name: Build & Release (Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build installer
+        run: npm run dist:win
+      - name: Keep installer as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IBRA-MIND-Setup
+          path: release/*.exe
+          retention-days: 30
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          $exe = Get-ChildItem release/*.exe | Select-Object -First 1
+          $notes = "IBRA MIND $version — استوديو الخرائط الذهنية والتفكير البصري. مجاني بالكامل لويندوز 10/11 (64-bit)."
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag "$($exe.FullName)" --clobber }
+          else { gh release create $tag "$($exe.FullName)" --title "IBRA MIND $version" --notes $notes --latest }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
