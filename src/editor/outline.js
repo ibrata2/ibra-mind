@@ -1,3 +1,4 @@
+import { _t } from '../core/i18n.js'
 // المخطط التفصيلي (Outline): نفس الشجرة كقائمة متداخلة قابلة للتحرير ومتزامنة مع الخريطة
 import { esc, debounce } from '../ui/dom.js'
 import { icon } from '../ui/icons.js'
@@ -21,10 +22,10 @@ export class Outline {
       return `<li data-p="${path}"><div class="o-row" style="--d:${depth}">
         <button class="o-bul ${kids.length ? 'has' : ''} ${isCol ? 'col' : ''}" tabindex="-1">${kids.length ? icon(isCol ? 'chevronLeft' : 'chevronDown', 13) : '<i></i>'}</button>
         <div class="o-txt ${depth === 0 ? 'root' : ''}" contenteditable="true" dir="auto" spellcheck="false">${esc(stripHtml(n.data?.text))}</div>
-        ${n.data?.note ? `<span class="o-note" title="فيها ملاحظة">${icon('note', 13)}</span>` : ''}
+        ${n.data?.note ? `<span class="o-note" title="${_t('فيها ملاحظة')}">${icon('note', 13)}</span>` : ''}
       </div>${kids.length && !isCol ? `<ul>${kids.map((c, i) => row(c, path + '.' + i, depth + 1)).join('')}</ul>` : ''}</li>`
     }
-    this.box.innerHTML = `<div class="o-head">${icon('outline', 16)}<b>المخطط التفصيلي</b><span class="muted small">Enter سطر جديد · Tab إزاحة · Shift+Tab رجوع</span></div><ul class="o-root">${row(this.tree, '0', 0)}</ul>`
+    this.box.innerHTML = `<div class="o-head">${icon('outline', 16)}<b>${_t('المخطط التفصيلي')}</b><span class="muted small">${_t('Enter سطر جديد · Tab إزاحة · Shift+Tab رجوع')}</span></div><ul class="o-root">${row(this.tree, '0', 0)}</ul>`
     if (focusPath) {
       const t = this.box.querySelector(`li[data-p="${focusPath}"] > .o-row .o-txt`)
       if (t) { t.focus(); const r = document.createRange(); r.selectNodeContents(t); r.collapse(!caretEnd ? true : false); const s = getSelection(); s.removeAllRanges(); s.addRange(r) }

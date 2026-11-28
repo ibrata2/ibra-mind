@@ -20,9 +20,17 @@
 - **تصدير بكل الصيغ مجاناً**: PNG، PNG شفاف، JPG، SVG، PDF، Word، Markdown، TXT، XMind، OPML، ملف .ibmind، طباعة.
 - **استيراد**: XMind، FreeMind، OPML، Markdown، TXT، JSON، Word (حسب العناوين).
 - **ملفاتك على حاسبتك**: بدون حساب، بدون حد للملفات أو العقد. مجلدات، مفضلة، قمامة، بحث بكل النصوص، نسخ احتياطية تلقائية وتاريخ إصدارات، نسخة احتياطية zip لكل المكتبة.
-- **قوالب عربية جاهزة** وقسم **حول** بيه سلايد شو لبرامجي الأخرى من الموقع.
+- **لغتين: عربي و English** — تختار اللغة أول ما يشتغل البرنامج وتكدر تغيّرها من الإعدادات (الواجهة الإنكليزية من اليسار لليمين، والذكاء الاصطناعي يكتب بلغتك).
+- **قوالب جاهزة** وقسم **حول** بيه سلايد شو لبرامجي الأخرى من الموقع.
 
 الملفات تنحفظ بـ `المستندات\IBRA MIND`.
+
+## English
+
+**IBRA MIND** is a free AI mind-mapping and visual-thinking studio for Windows. Pick Arabic or English on first launch (change it any time in Settings).
+Type a topic or drop in a PDF, Word file, image, link or YouTube transcript and the AI builds an editable map for you. Free AI with no key, 10 layouts, 12 themes, outline view, presentation mode, flowcharts, quizzes and flashcards, and export to PNG, PDF, Word, Markdown, XMind and more. No account, no limits — your files stay on your PC.
+
+Developed by Ibrahim Al-Khazraji · https://ibraprogram.netlify.app/
 
 ## التشغيل من الكود
 

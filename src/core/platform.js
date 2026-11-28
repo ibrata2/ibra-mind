@@ -1,3 +1,4 @@
+import { _t } from './i18n.js'
 // طبقة المنصة: سطح المكتب (Electron) أو المتصفح (للتجربة)
 const D = window.ibra
 
@@ -28,7 +29,7 @@ export const platform = {
     read: async id => LS.get('doc:' + id, null),
     write: async (id, doc) => LS.set('doc:' + id, doc),
     remove: async id => { LS.del('doc:' + id); LS.del('ver:' + id) },
-    openFolder: async () => alert('مجلد المكتبة متاح بنسخة سطح المكتب')
+    openFolder: async () => alert(_t('مجلد المكتبة متاح بنسخة سطح المكتب'))
   },
   versions: isDesktop ? D.versions : {
     list: async id => (LS.get('ver:' + id, [])).map(v => ({ file: String(v.time), name: v.name, time: v.time, manual: v.manual })).reverse(),
@@ -66,7 +67,7 @@ export const platform = {
       return { ok: r.ok, status: r.status, text: await r.text() }
     } catch (e) { return { ok: false, status: 0, text: String(e.message || e) } }
   },
-  async info() { return isDesktop ? D.app.info() : { version: '1.0.0', library: 'المتصفح', platform: 'web' } },
+  async info() { return isDesktop ? D.app.info() : { version: '1.0.0', library: _t('المتصفح'), platform: 'web' } },
   openExternal(url) { if (isDesktop) D.app.openExternal(url); else window.open(url, '_blank', 'noopener') },
   async fullscreen(on) {
     if (isDesktop) return D.app.fullscreen(on)

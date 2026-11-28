@@ -1,3 +1,4 @@
+import { _t, isEn } from '../core/i18n.js'
 // أدوات واجهة صغيرة: عناصر، نوافذ، قوائم، تنبيهات
 import { icon } from './icons.js'
 
@@ -23,7 +24,7 @@ export function toast(msg, type = 'info', ms = 2600) {
 // ---------- نافذة ----------
 export function modal({ title = '', body = '', wide = false, size = '', actions = [], onClose, cls = '' } = {}) {
   const m = el(`<div class="modal-back"><div class="modal glass ${wide ? 'wide' : ''} ${size} ${cls}" role="dialog" aria-modal="true">
-    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn m-close" title="إغلاق (Esc)">${icon('close', 18)}</button></div>
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn m-close" title="${_t('إغلاق (Esc)')}">${icon('close', 18)}</button></div>
     <div class="modal-body"></div>
     ${actions.length ? '<div class="modal-foot"></div>' : ''}
   </div></div>`)
@@ -49,14 +50,14 @@ export function modal({ title = '', body = '', wide = false, size = '', actions 
   return { el: m, body: bodyEl, close }
 }
 
-export function confirmBox(text, { title = 'تأكيد', okLabel = 'نعم', danger = false } = {}) {
+export function confirmBox(text, { title = _t('تأكيد'), okLabel = _t('نعم'), danger = false } = {}) {
   return new Promise(res => {
     modal({ title, body: `<p class="muted-p">${esc(text)}</p>`, onClose: v => res(v === true),
-      actions: [{ label: 'إلغاء', value: false }, { label: okLabel, primary: !danger, danger, value: true }] })
+      actions: [{ label: _t('إلغاء'), value: false }, { label: okLabel, primary: !danger, danger, value: true }] })
   })
 }
 
-export function promptBox(label, value = '', { title = '', placeholder = '', okLabel = 'حفظ', multiline = false } = {}) {
+export function promptBox(label, value = '', { title = '', placeholder = '', okLabel = _t('حفظ'), multiline = false } = {}) {
   return new Promise(res => {
     const f = el(`<div class="field"><label>${esc(label)}</label>${multiline
       ? `<textarea rows="6" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`
@@ -64,7 +65,7 @@ export function promptBox(label, value = '', { title = '', placeholder = '', okL
     const inp = f.querySelector('input,textarea')
     let result = null
     const m = modal({ title: title || label, body: f, onClose: () => res(result),
-      actions: [{ label: 'إلغاء' }, { label: okLabel, primary: true, onClick: () => { result = inp.value.trim() } }] })
+      actions: [{ label: _t('إلغاء') }, { label: okLabel, primary: true, onClick: () => { result = inp.value.trim() } }] })
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !multiline) { result = inp.value.trim(); m.close() } })
     setTimeout(() => { inp.focus(); inp.select && inp.select() }, 60)
   })
@@ -122,10 +123,11 @@ export function fmtDate(t) {
   if (!t) return ''
   const d = new Date(t), now = new Date()
   const diff = (now - d) / 1000
-  if (diff < 60) return 'الآن'
-  if (diff < 3600) return `قبل ${Math.floor(diff / 60)} د`
-  if (d.toDateString() === now.toDateString()) return 'اليوم ' + d.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })
-  return d.toLocaleDateString('ar-IQ', { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })
+  if (diff < 60) return _t('الآن')
+  const loc = isEn ? 'en-US' : 'ar-IQ'
+  if (diff < 3600) return isEn ? `${Math.floor(diff / 60)}m ago` : `قبل ${Math.floor(diff / 60)} د`
+  if (d.toDateString() === now.toDateString()) return _t('اليوم ') + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
 }
 
 export function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms) } }

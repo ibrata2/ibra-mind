@@ -1,3 +1,4 @@
+import { _t } from './i18n.js'
 // المكتبة: الملفات والمجلدات والمفضلة والقمامة — كلها محلية وبدون حدود
 import { platform } from './platform.js'
 
@@ -32,7 +33,7 @@ export async function listDocs({ folder, trash = false, favorite = false, type }
 }
 export const getMeta = async id => (await loadMeta()).docs[id] || null
 
-export async function createDoc({ type = 'mindmap', title = 'خريطة بدون عنوان', content, folder = null }) {
+export async function createDoc({ type = 'mindmap', title = _t('خريطة بدون عنوان'), content, folder = null }) {
   await loadMeta()
   const id = uid()
   const now = Date.now()
@@ -67,7 +68,7 @@ export async function renameDoc(id, title) {
 export async function duplicateDoc(id) {
   const doc = await readDoc(id); if (!doc) return null
   const m = await getMeta(id)
-  return createDoc({ type: doc.type, title: doc.title + ' (نسخة)', content: JSON.parse(JSON.stringify(doc.content)), folder: m?.folder || null })
+  return createDoc({ type: doc.type, title: doc.title + _t(' (نسخة)'), content: JSON.parse(JSON.stringify(doc.content)), folder: m?.folder || null })
 }
 export const trashDoc = id => updateMeta(id, { deletedAt: Date.now() })
 export const restoreDoc = id => updateMeta(id, { deletedAt: null })

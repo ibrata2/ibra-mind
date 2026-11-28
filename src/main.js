@@ -1,3 +1,4 @@
+import { _t, applyDir, hasChosenLang, setLang } from './core/i18n.js'
 // IBRA MIND — برمجة وتطوير ابراهيم الخزرجي
 import '@fontsource/cairo/400.css'
 import '@fontsource/cairo/600.css'
@@ -13,17 +14,17 @@ import { Editor, shortcutsDialog } from './editor/editor.js'
 import { FlowEditor } from './editor/flowchart.js'
 
 const NAV = [
-  { h: '#/home', label: 'الرئيسية', icon: 'home' },
-  { h: '#/files', label: 'ملفاتي', icon: 'files' },
-  { h: '#/favorites', label: 'المفضلة', icon: 'star' },
-  { h: '#/templates', label: 'القوالب', icon: 'template' },
-  { section: 'الذكاء الاصطناعي' },
-  { h: '#/ai', label: 'أدوات الذكاء الاصطناعي', icon: 'sparkle' },
-  { act: 'ai-map', label: 'خريطة بالذكاء الاصطناعي', icon: 'mindmap' },
-  { section: 'أخرى' },
-  { h: '#/trash', label: 'القمامة', icon: 'trash' },
-  { h: '#/settings', label: 'الإعدادات', icon: 'settings' },
-  { h: '#/about', label: 'حول', icon: 'info' }
+  { h: '#/home', label: _t('الرئيسية'), icon: 'home' },
+  { h: '#/files', label: _t('ملفاتي'), icon: 'files' },
+  { h: '#/favorites', label: _t('المفضلة'), icon: 'star' },
+  { h: '#/templates', label: _t('القوالب'), icon: 'template' },
+  { section: _t('الذكاء الاصطناعي') },
+  { h: '#/ai', label: _t('أدوات الذكاء الاصطناعي'), icon: 'sparkle' },
+  { act: 'ai-map', label: _t('خريطة بالذكاء الاصطناعي'), icon: 'mindmap' },
+  { section: _t('أخرى') },
+  { h: '#/trash', label: _t('القمامة'), icon: 'trash' },
+  { h: '#/settings', label: _t('الإعدادات'), icon: 'settings' },
+  { h: '#/about', label: _t('حول'), icon: 'info' }
 ]
 
 let editor = null
@@ -32,17 +33,17 @@ function shell() {
   document.body.innerHTML = ''
   const app = el(`<div class="app">
     <aside class="side glass">
-      <div class="brand"><img src="./ibra-mind-icon.png" alt=""><div><b>IBRA MIND</b><small>مجاني بالكامل</small></div><button class="icon-btn collapse" title="طي الشريط">${icon('chevronRight', 18)}</button></div>
-      <button class="btn primary new-btn">${icon('plus', 18)}<span>جديد</span></button>
+      <div class="brand"><img src="./ibra-mind-icon.png" alt=""><div><b>IBRA MIND</b><small>${_t('مجاني بالكامل')}</small></div><button class="icon-btn collapse" title="${_t('طي الشريط')}">${icon('chevronRight', 18)}</button></div>
+      <button class="btn primary new-btn">${icon('plus', 18)}<span>${_t('جديد')}</span></button>
       <nav>${NAV.map(n => n.section ? `<div class="nav-sec">${n.section}</div>` : `<a class="nav" ${n.h ? `href="${n.h}"` : `data-act="${n.act}"`} data-tip="${n.label}">${icon(n.icon, 19)}<span>${n.label}</span></a>`).join('')}</nav>
       <div class="side-foot">
-        <button class="icon-btn mode" data-tip="الوضع الفاتح/الداكن">${icon(isDark() ? 'sun' : 'moon', 18)}</button>
-        <button class="icon-btn keys" data-tip="اختصارات لوحة المفاتيح">${icon('keyboard', 18)}</button>
-        <a class="dev" href="#/about">برمجة وتطوير ابراهيم الخزرجي</a>
+        <button class="icon-btn mode" data-tip="${_t('الوضع الفاتح/الداكن')}">${icon(isDark() ? 'sun' : 'moon', 18)}</button>
+        <button class="icon-btn keys" data-tip="${_t('اختصارات لوحة المفاتيح')}">${icon('keyboard', 18)}</button>
+        <a class="dev" href="#/about">${_t('برمجة وتطوير ابراهيم الخزرجي')}</a>
       </div>
     </aside>
     <main class="main">
-      <header class="top"><div class="search glass">${icon('search', 18)}<input class="g-search" placeholder="ابحث بكل ملفاتك (العناوين ونصوص العقد)…"></div></header>
+      <header class="top"><div class="search glass">${icon('search', 18)}<input class="g-search" placeholder="${_t('ابحث بكل ملفاتك (العناوين ونصوص العقد)…')}"></div></header>
       <div class="view"></div>
     </main>
     <div class="editor-host hidden"></div>
@@ -50,11 +51,11 @@ function shell() {
   document.body.appendChild(app)
   bindTips(document.body)
   $('.new-btn').onclick = e => menu(e.currentTarget, [
-    { label: 'خريطة ذهنية', icon: 'mindmap', onClick: () => V.newMindMap() },
-    { label: 'خريطة بالذكاء الاصطناعي', icon: 'sparkle', onClick: () => V.aiNewMap() },
-    { label: 'مخطط انسيابي', icon: 'flow', onClick: () => V.newFlowchart() },
-    { label: 'من قالب', icon: 'template', onClick: () => { location.hash = '#/templates' } },
-    { label: 'استيراد ملف', icon: 'import', onClick: () => V.importFlow() }
+    { label: _t('خريطة ذهنية'), icon: 'mindmap', onClick: () => V.newMindMap() },
+    { label: _t('خريطة بالذكاء الاصطناعي'), icon: 'sparkle', onClick: () => V.aiNewMap() },
+    { label: _t('مخطط انسيابي'), icon: 'flow', onClick: () => V.newFlowchart() },
+    { label: _t('من قالب'), icon: 'template', onClick: () => { location.hash = '#/templates' } },
+    { label: _t('استيراد ملف'), icon: 'import', onClick: () => V.importFlow() }
   ], { align: 'end' })
   $('[data-act="ai-map"]').onclick = () => V.aiNewMap()
   $('.mode').onclick = async () => { await setSettings({ appearance: isDark() ? 'light' : 'dark' }); $('.mode').innerHTML = icon(isDark() ? 'sun' : 'moon', 18) }
@@ -113,7 +114,7 @@ async function openEditor(arg) {
   if (editor && editor.doc.id === id) return
   await closeEditor()
   const doc = await store.readDoc(id)
-  if (!doc) { toast('الملف غير موجود', 'err'); location.hash = '#/home'; return }
+  if (!doc) { toast(_t('الملف غير موجود'), 'err'); location.hash = '#/home'; return }
   const host = $('.editor-host')
   host.classList.remove('hidden'); $('.app').classList.add('editing')
   const back = () => { location.hash = '#/home' }
@@ -127,10 +128,34 @@ async function openEditor(arg) {
 }
 
 async function openPathFile(p) {
-  try { const f = await platform.readPath(p); if (f) V.importFlow([f]) } catch (e) { toast('ما كدرت أفتح الملف: ' + e.message, 'err') }
+  try { const f = await platform.readPath(p); if (f) V.importFlow([f]) } catch (e) { toast(_t('ما كدرت أفتح الملف: ') + e.message, 'err') }
+}
+
+// اختيار اللغة أول تشغيل
+function chooseLanguage() {
+  return new Promise(res => {
+    document.documentElement.dir = 'ltr'
+    document.body.innerHTML = `<div class="lang-pick">
+      <div class="lang-card glass">
+        <img src="./ibra-mind-icon.png" alt="">
+        <h1>IBRA MIND</h1>
+        <p>اختر لغة البرنامج<br><span>Choose your language</span></p>
+        <div class="lang-btns">
+          <button class="lang-b" data-l="ar" dir="rtl"><b>العربية</b><small>واجهة من اليمين لليسار</small></button>
+          <button class="lang-b" data-l="en"><b>English</b><small>Left-to-right interface</small></button>
+        </div>
+        <p class="muted small">تكدر تغيّرها بعدين من الإعدادات · You can change it later in Settings</p>
+      </div></div>`
+    document.querySelectorAll('.lang-b').forEach(b => b.onclick = () => {
+      setLang(b.dataset.l)
+      if (b.dataset.l === 'en') location.reload(); else res()
+    })
+  })
 }
 
 async function boot() {
+  if (!hasChosenLang()) await chooseLanguage()
+  applyDir()
   // تحميل الخط العربي قبل رسم أي خريطة حتى تنقاس العقد صح
   try { await Promise.all(['400 14px Cairo', '700 16px Cairo', '700 22px Cairo'].map(f => document.fonts.load(f, 'عربي abc'))) } catch {}
   await loadSettings()

@@ -1,3 +1,4 @@
+import { _t } from '../core/i18n.js'
 // التصدير والاستيراد — كل الصيغ مجانية
 import { platform, b64ToBytes, b64ToText } from '../core/platform.js'
 import { stripHtml, walk } from '../core/store.js'
@@ -40,7 +41,7 @@ export async function exportMap(mm, type, { title, sheetName, transparent = fals
     case 'png': case 'png-t': case 'jpg': {
       const fmt = type === 'jpg' ? 'jpg' : 'png'
       const url = await mm.export(fmt, false, name, type === 'png-t' || transparent, onlyNode || null, false)
-      return platform.saveFile(`${name}.${fmt}`, dataUrlB64(url), { encoding: 'base64', filters: [{ name: 'صورة', extensions: [fmt] }] })
+      return platform.saveFile(`${name}.${fmt}`, dataUrlB64(url), { encoding: 'base64', filters: [{ name: _t('صورة'), extensions: [fmt] }] })
     }
     case 'svg': {
       const url = await mm.export('svg', false, name)
@@ -57,7 +58,7 @@ export async function exportMap(mm, type, { title, sheetName, transparent = fals
     case 'md':
       return platform.saveFile(`${name}.md`, toMarkdown(root), { filters: [{ name: 'Markdown', extensions: ['md'] }] })
     case 'txt':
-      return platform.saveFile(`${name}.txt`, toIndentedText(root), { filters: [{ name: 'نص', extensions: ['txt'] }] })
+      return platform.saveFile(`${name}.txt`, toIndentedText(root), { filters: [{ name: _t('نص'), extensions: ['txt'] }] })
     case 'docx': {
       const b64 = await toDocx(root, name)
       return platform.saveFile(`${name}.docx`, b64, { encoding: 'base64', filters: [{ name: 'Word', extensions: ['docx'] }] })
@@ -75,13 +76,16 @@ async function toDocx(root, title) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = await import('docx')
   const kids = []
   const H = [HeadingLevel.TITLE, HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3]
+  const rtlOf = t => /[\u0600-\u06FF]/.test(t)
   walk(root, (n, d) => {
     const text = stripHtml(n.data?.text) || ' '
-    const run = new TextRun({ text, rightToLeft: true, font: 'Arial', size: d === 0 ? 40 : d < 4 ? 30 - d * 3 : 24 })
-    if (d < 4) kids.push(new Paragraph({ heading: H[d], bidirectional: true, alignment: AlignmentType.RIGHT, children: [run] }))
-    else kids.push(new Paragraph({ bidirectional: true, alignment: AlignmentType.RIGHT, bullet: { level: Math.min(d - 4, 8) }, children: [run] }))
+    const rtl = rtlOf(text)
+    const al = rtl ? AlignmentType.RIGHT : AlignmentType.LEFT
+    const run = new TextRun({ text, rightToLeft: rtl, font: 'Arial', size: d === 0 ? 40 : d < 4 ? 30 - d * 3 : 24 })
+    if (d < 4) kids.push(new Paragraph({ heading: H[d], bidirectional: rtl, alignment: al, children: [run] }))
+    else kids.push(new Paragraph({ bidirectional: rtl, alignment: al, bullet: { level: Math.min(d - 4, 8) }, children: [run] }))
     const note = stripHtml(n.data?.note || '')
-    if (note) kids.push(new Paragraph({ bidirectional: true, alignment: AlignmentType.RIGHT, children: [new TextRun({ text: note, rightToLeft: true, italics: true, color: '666666', font: 'Arial', size: 22 })] }))
+    if (note) { const nr = rtlOf(note); kids.push(new Paragraph({ bidirectional: nr, alignment: nr ? AlignmentType.RIGHT : AlignmentType.LEFT, children: [new TextRun({ text: note, rightToLeft: nr, italics: true, color: '666666', font: 'Arial', size: 22 })] })) }
   })
   const doc = new Document({ creator: 'IBRA MIND', title, sections: [{ properties: {}, children: kids }] })
   const blob = await Packer.toBlob(doc)
@@ -95,7 +99,7 @@ async function toDocx(root, title) {
 export async function importFile(file) {
   const name = file.name, low = name.toLowerCase()
   const base = name.replace(/\.[^.]+$/, '')
-  const one = (root, extra = {}) => ({ title: stripHtml(root?.data?.text) || base, sheets: [{ name: 'لوحة 1', data: { root, ...extra } }] })
+  const one = (root, extra = {}) => ({ title: stripHtml(root?.data?.text) || base, sheets: [{ name: _t('لوحة 1'), data: { root, ...extra } }] })
 
   if (low.endsWith('.ibmind')) {
     const doc = JSON.parse(b64ToText(file.base64))
@@ -113,14 +117,14 @@ export async function importFile(file) {
     const { default: xmind } = await import('simple-mind-map/src/parse/xmind.js')
     const data = await xmind.parseXmindFile(b64ToBytes(file.base64))
     const list = Array.isArray(data) ? data : [data]
-    return { title: stripHtml(list[0]?.data?.text) || base, sheets: list.map((r, i) => ({ name: 'لوحة ' + (i + 1), data: { root: r } })) }
+    return { title: stripHtml(list[0]?.data?.text) || base, sheets: list.map((r, i) => ({ name: _t('لوحة ') + (i + 1), data: { root: r } })) }
   }
   if (low.endsWith('.md') || low.endsWith('.markdown')) {
     return one(treeToSmm(markdownToTree(b64ToText(file.base64))))
   }
   if (low.endsWith('.txt')) {
     const t = markdownToTree(b64ToText(file.base64))
-    if (!t.title || t.title === 'خريطة') t.title = base
+    if (!t.title || t.title === _t('خريطة')) t.title = base
     return one(treeToSmm(t))
   }
   if (low.endsWith('.mm') || low.endsWith('.opml')) {
@@ -129,7 +133,7 @@ export async function importFile(file) {
     const attr = low.endsWith('.mm') ? 'TEXT' : 'text'
     const conv = e => ({ data: { text: e.getAttribute(attr) || '' }, children: [...e.children].filter(c => c.tagName === tag).map(conv) })
     const first = xml.querySelector(low.endsWith('.mm') ? 'map > node' : 'body > outline')
-    if (!first) throw new Error('الملف فارغ أو تالف')
+    if (!first) throw new Error(_t('الملف فارغ أو تالف'))
     return one(conv(first))
   }
   if (low.endsWith('.docx')) {
@@ -143,14 +147,14 @@ export async function importFile(file) {
       else if (e.tagName === 'LI') md.push('- ' + t)
     })
     if (md.filter(l => l.startsWith('#')).length >= 2) {
-      const t = markdownToTree(md.join('\n')); if (!t.title || t.title === 'خريطة') t.title = base
+      const t = markdownToTree(md.join('\n')); if (!t.title || t.title === _t('خريطة')) t.title = base
       return one(treeToSmm(t))
     }
     return { needsAI: d.body.textContent, title: base }
   }
   if (/\.(pdf|pptx|png|jpe?g|webp|mp3|wav|m4a)$/.test(low)) return { needsAI: true, title: base }
-  throw new Error('صيغة غير مدعومة: ' + name)
+  throw new Error(_t('صيغة غير مدعومة: ') + name)
 }
 
 export const IMPORT_ACCEPT = '.ibmind,.json,.smm,.xmind,.md,.markdown,.txt,.mm,.opml,.docx'
-export const IMPORT_FILTERS = [{ name: 'خرائط ومستندات', extensions: ['ibmind', 'json', 'smm', 'xmind', 'md', 'markdown', 'txt', 'mm', 'opml', 'docx'] }]
+export const IMPORT_FILTERS = [{ name: _t('خرائط ومستندات'), extensions: ['ibmind', 'json', 'smm', 'xmind', 'md', 'markdown', 'txt', 'mm', 'opml', 'docx'] }]

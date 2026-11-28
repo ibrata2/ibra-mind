@@ -1,3 +1,4 @@
+import { isEn } from '../core/i18n.js'
 // أيقونات SVG خاصة بالتطبيق (خطية 24×24)
 const P = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -85,7 +86,9 @@ const P = {
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 }
 
+// بالإنكليزي (من اليسار لليمين) الأسهم تنقلب
+const MIRROR = { back: '<path d="M15 6l-6 6 6 6"/>', chevronLeft: '<path d="M9 6l6 6-6 6"/>', chevronRight: '<path d="M15 6l-6 6 6 6"/>' }
 export function icon(name, size = 20, cls = '') {
-  const p = P[name] || P.dots
+  const p = (isEn && MIRROR[name]) || P[name] || P.dots
   return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`
 }

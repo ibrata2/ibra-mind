@@ -1,5 +1,6 @@
 // إعدادات التطبيق
 import { platform } from './platform.js'
+import { isEn } from './i18n.js'
 
 const DEFAULTS = {
   appearance: 'system',          // light | dark | system
@@ -16,7 +17,7 @@ const DEFAULTS = {
     keys: {},
     models: {},
     customUrl: '',
-    outputLang: 'العربية'
+    outputLang: isEn ? 'English' : 'العربية'
   },
   homeView: 'grid'
 }

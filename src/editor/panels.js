@@ -1,3 +1,4 @@
+import { _t, isEn } from '../core/i18n.js'
 // اللوحة الجانبية للمحرر: أسلوب العقدة، السمة، التخطيط، الأيقونات، الملاحظة، الإصدارات، الدردشة
 import { nodeIconList } from 'simple-mind-map/src/svg/icons.js'
 import { $, $$, el, esc, toast, fmtDate, confirmBox, debounce } from '../ui/dom.js'
@@ -8,7 +9,7 @@ import { THEMES, themeById, LAYOUTS, LINE_STYLES, SHAPES, RAINBOW } from './them
 
 const COLORS = ['#E60012', '#f97316', '#eab308', '#22c55e', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#111111', '#555555', '#9ca3af', '#ffffff', 'transparent']
 const FONTS = [['Cairo, Tahoma, sans-serif', 'Cairo'], ['Tajawal, Tahoma, sans-serif', 'Tajawal'], ['Tahoma, sans-serif', 'Tahoma'], ['"Segoe UI", sans-serif', 'Segoe UI'], ['Arial, sans-serif', 'Arial'], ['"Times New Roman", serif', 'Times'], ['"Traditional Arabic", serif', 'Traditional Arabic'], ['"Courier New", monospace', 'Courier']]
-const ICON_GROUPS = { priority: 'الأولوية', progress: 'التقدّم', expression: 'تعابير', sign: 'رموز' }
+const ICON_GROUPS = { priority: _t('الأولوية'), progress: _t('التقدّم'), expression: _t('تعابير'), sign: _t('رموز') }
 
 export class StylePanel {
   constructor(editor, box) {
@@ -34,9 +35,9 @@ export class StylePanel {
     const m = this.mode
     const styleTabs = ['icon', 'layout', 'theme', 'node']
     const head = styleTabs.includes(m)
-      ? `<div class="p-tabs">${[['node', 'أسلوب'], ['theme', 'السمة'], ['layout', 'التخطيط'], ['icon', 'أيقونة']].map(([id, n]) => `<button class="p-tab ${m === id ? 'on' : ''}" data-tab="${id}">${n}</button>`).join('')}</div>`
-      : `<div class="p-title">${icon({ note: 'note', history: 'history', chat: 'chat' }[m], 18)}<b>${{ note: 'الملاحظة', history: 'تاريخ الإصدارات', chat: 'دردشة الذكاء الاصطناعي' }[m]}</b></div>`
-    this.box.innerHTML = `<button class="icon-btn p-close" title="إغلاق">${icon('close', 16)}</button>${head}<div class="p-body"></div>`
+      ? `<div class="p-tabs">${[['node', _t('أسلوب')], ['theme', _t('السمة')], ['layout', _t('التخطيط')], ['icon', _t('أيقونة')]].map(([id, n]) => `<button class="p-tab ${m === id ? 'on' : ''}" data-tab="${id}">${n}</button>`).join('')}</div>`
+      : `<div class="p-title">${icon({ note: 'note', history: 'history', chat: 'chat' }[m], 18)}<b>${{ note: _t('الملاحظة'), history: _t('تاريخ الإصدارات'), chat: _t('دردشة الذكاء الاصطناعي') }[m]}</b></div>`
+    this.box.innerHTML = `<button class="icon-btn p-close" title="${_t('إغلاق')}">${icon('close', 16)}</button>${head}<div class="p-body"></div>`
     $('.p-close', this.box).onclick = () => this.close()
     $$('.p-tab', this.box).forEach(b => b.onclick = () => this.open(b.dataset.tab))
     const body = $('.p-body', this.box)
@@ -46,14 +47,14 @@ export class StylePanel {
   // ---------- أسلوب العقدة ----------
   renderNode(body, focus) {
     const nodes = this.e.active
-    if (!nodes.length) { body.innerHTML = `<div class="p-empty">${icon('style', 40)}<p>حدد عقدة حتى تغيّر شكلها</p></div>`; return }
+    if (!nodes.length) { body.innerHTML = `<div class="p-empty">${icon('style', 40)}<p>${_t('حدد عقدة حتى تغيّر شكلها')}</p></div>`; return }
     const n = nodes[0]
     const g = p => { try { return n.getStyle(p) } catch { return '' } }
-    const sw = (prop, val) => `<div class="swatches" data-prop="${prop}">${COLORS.map(c => `<button class="sw ${c === 'transparent' ? 'none' : ''} ${String(val).toLowerCase() === c.toLowerCase() ? 'on' : ''}" data-v="${c}" style="--c:${c}" title="${c === 'transparent' ? 'بدون' : c}"></button>`).join('')}<label class="sw pick" title="لون مخصص"><input type="color" data-prop="${prop}" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : '#E60012'}"></label></div>`
+    const sw = (prop, val) => `<div class="swatches" data-prop="${prop}">${COLORS.map(c => `<button class="sw ${c === 'transparent' ? 'none' : ''} ${String(val).toLowerCase() === c.toLowerCase() ? 'on' : ''}" data-v="${c}" style="--c:${c}" title="${c === 'transparent' ? _t('بدون') : c}"></button>`).join('')}<label class="sw pick" title="${_t('لون مخصص')}"><input type="color" data-prop="${prop}" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : '#E60012'}"></label></div>`
     body.innerHTML = `
-      <section><h4>الشكل</h4><div class="shape-grid">${SHAPES.map(s => `<button class="shape-b ${g('shape') === s.id ? 'on' : ''}" data-shape="${s.id}"><span class="shp shp-${s.id}"></span><small>${s.name}</small></button>`).join('')}</div></section>
-      <section><h4>لون التعبئة</h4>${sw('fillColor', g('fillColor'))}</section>
-      <section class="${focus === 'text' ? 'flash' : ''}"><h4>النص</h4>
+      <section><h4>${_t('الشكل')}</h4><div class="shape-grid">${SHAPES.map(s => `<button class="shape-b ${g('shape') === s.id ? 'on' : ''}" data-shape="${s.id}"><span class="shp shp-${s.id}"></span><small>${s.name}</small></button>`).join('')}</div></section>
+      <section><h4>${_t('لون التعبئة')}</h4>${sw('fillColor', g('fillColor'))}</section>
+      <section class="${focus === 'text' ? 'flash' : ''}"><h4>${_t('النص')}</h4>
         <div class="row2"><select class="sel" data-prop="fontFamily">${FONTS.map(([v, l]) => `<option value='${v}' ${String(g('fontFamily')).startsWith(v.split(',')[0]) ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <select class="sel" data-prop="fontSize">${[10, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 40, 48].map(s => `<option ${+g('fontSize') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
         <div class="fmt-row">
@@ -62,24 +63,24 @@ export class StylePanel {
           <button class="fmt ${g('textDecoration') === 'underline' ? 'on' : ''}" data-toggle="textDecoration:underline:none"><u>U</u></button>
           <button class="fmt ${g('textDecoration') === 'line-through' ? 'on' : ''}" data-toggle="textDecoration:line-through:none"><s>S</s></button>
           <span class="sep"></span>
-          ${[['right', 'يمين'], ['center', 'وسط'], ['left', 'يسار']].map(([a, l]) => `<button class="fmt sm ${g('textAlign') === a ? 'on' : ''}" data-set="textAlign:${a}">${l}</button>`).join('')}
+          ${(isEn ? [['left', _t('يسار')], ['center', _t('وسط')], ['right', _t('يمين')]] : [['right', _t('يمين')], ['center', _t('وسط')], ['left', _t('يسار')]]).map(([a, l]) => `<button class="fmt sm ${g('textAlign') === a ? 'on' : ''}" data-set="textAlign:${a}">${l}</button>`).join('')}
         </div>
-        <h5>لون النص</h5>${sw('color', g('color'))}
+        <h5>${_t('لون النص')}</h5>${sw('color', g('color'))}
       </section>
-      <section><h4>الحدود</h4>
+      <section><h4>${_t('الحدود')}</h4>
         <div class="row3"><select class="sel" data-prop="borderWidth">${[0, 1, 2, 3, 4, 6].map(s => `<option value="${s}" ${+g('borderWidth') === s ? 'selected' : ''}>${s}px</option>`).join('')}</select>
-        <select class="sel" data-prop="borderDasharray"><option value="none" ${g('borderDasharray') === 'none' ? 'selected' : ''}>متصل</option><option value="5,5" ${g('borderDasharray') === '5,5' ? 'selected' : ''}>متقطع</option><option value="2,4" ${g('borderDasharray') === '2,4' ? 'selected' : ''}>منقّط</option></select>
-        <select class="sel" data-prop="borderRadius">${[0, 4, 8, 12, 18, 30].map(s => `<option value="${s}" ${+g('borderRadius') === s ? 'selected' : ''}>تدوير ${s}</option>`).join('')}</select></div>
+        <select class="sel" data-prop="borderDasharray"><option value="none" ${g('borderDasharray') === 'none' ? 'selected' : ''}>${_t('متصل')}</option><option value="5,5" ${g('borderDasharray') === '5,5' ? 'selected' : ''}>${_t('متقطع')}</option><option value="2,4" ${g('borderDasharray') === '2,4' ? 'selected' : ''}>${_t('منقّط')}</option></select>
+        <select class="sel" data-prop="borderRadius">${[0, 4, 8, 12, 18, 30].map(s => `<option value="${s}" ${+g('borderRadius') === s ? 'selected' : ''}>${_t('تدوير')} ${s}</option>`).join('')}</select></div>
         ${sw('borderColor', g('borderColor'))}
       </section>
-      <section><h4>خط الربط</h4>
+      <section><h4>${_t('خط الربط')}</h4>
         <div class="row2"><select class="sel" data-prop="lineWidth">${[1, 1.5, 2, 3, 4, 6].map(s => `<option value="${s}" ${+g('lineWidth') === s ? 'selected' : ''}>${s}px</option>`).join('')}</select>
-        <select class="sel" data-prop="lineDasharray"><option value="none">متصل</option><option value="6,4" ${g('lineDasharray') === '6,4' ? 'selected' : ''}>متقطع</option><option value="2,4" ${g('lineDasharray') === '2,4' ? 'selected' : ''}>منقّط</option></select></div>
+        <select class="sel" data-prop="lineDasharray"><option value="none">${_t('متصل')}</option><option value="6,4" ${g('lineDasharray') === '6,4' ? 'selected' : ''}>${_t('متقطع')}</option><option value="2,4" ${g('lineDasharray') === '2,4' ? 'selected' : ''}>${_t('منقّط')}</option></select></div>
         ${sw('lineColor', g('lineColor'))}
       </section>
       <section class="p-foot">
-        <label class="check"><input type="checkbox" class="same-level"><span>تطبيق على كل عقد نفس المستوى</span></label>
-        <button class="btn sm ghost reset">${icon('undo', 15)}<span>إزالة التنسيق المخصص</span></button>
+        <label class="check"><input type="checkbox" class="same-level"><span>${_t('تطبيق على كل عقد نفس المستوى')}</span></label>
+        <button class="btn sm ghost reset">${icon('undo', 15)}<span>${_t('إزالة التنسيق المخصص')}</span></button>
       </section>`
     const targets = () => {
       if (!$('.same-level', body)?.checked) return this.e.active
@@ -93,7 +94,7 @@ export class StylePanel {
       const sh = e.target.closest('.shape-b'); if (sh) { set('shape', sh.dataset.shape); $$('.shape-b', body).forEach(x => x.classList.toggle('on', x === sh)); return }
       const tg = e.target.closest('[data-toggle]'); if (tg) { const [p, on, off] = tg.dataset.toggle.split(':'); const v = tg.classList.contains('on') ? off : on; set(p, v); tg.classList.toggle('on'); return }
       const st = e.target.closest('[data-set]'); if (st) { const [p, v] = st.dataset.set.split(':'); set(p, v); st.parentElement.querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', x === st)); return }
-      if (e.target.closest('.reset')) { targets().forEach(t => this.mm.execCommand('REMOVE_CUSTOM_STYLES', t)); toast('رجع التنسيق الافتراضي', 'ok'); setTimeout(() => this.render(), 50) }
+      if (e.target.closest('.reset')) { targets().forEach(t => this.mm.execCommand('REMOVE_CUSTOM_STYLES', t)); toast(_t('رجع التنسيق الافتراضي'), 'ok'); setTimeout(() => this.render(), 50) }
     }
     body.onchange = e => {
       const p = e.target.dataset.prop; if (!p) return
@@ -113,16 +114,16 @@ export class StylePanel {
     const sh = this.e.sheet, ov = sh.themeOverride || {}
     const cur = themeById(sh.themeId)
     body.innerHTML = `
-      <button class="btn primary block rnd">${icon('sparkle', 16)}<span>تغيير المظهر عشوائياً</span></button>
-      <section><h4>السمات</h4><div class="theme-grid">${THEMES.map(t => `<button class="theme-b ${t.id === sh.themeId ? 'on' : ''}" data-id="${t.id}">
+      <button class="btn primary block rnd">${icon('sparkle', 16)}<span>${_t('تغيير المظهر عشوائياً')}</span></button>
+      <section><h4>${_t('السمات')}</h4><div class="theme-grid">${THEMES.map(t => `<button class="theme-b ${t.id === sh.themeId ? 'on' : ''}" data-id="${t.id}">
         <svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="${t.preview[0]}"/><path d="M60 35 C 80 35, 80 16, 100 16 M60 35 C 80 35, 80 54, 100 54 M60 35 C 40 35, 40 16, 20 16 M60 35 C 40 35, 40 54, 20 54" stroke="${t.preview[1]}" stroke-width="2.5" fill="none"/>
         <rect x="42" y="27" width="36" height="16" rx="5" fill="${t.config.root.fillColor}" stroke="${t.config.root.borderColor === 'transparent' ? 'none' : t.config.root.borderColor}"/>
         ${[[96, 10], [96, 48], [4, 10], [4, 48]].map(([x, y]) => `<rect x="${x}" y="${y}" width="20" height="12" rx="3" fill="${t.config.second.fillColor === 'transparent' ? t.preview[0] : t.config.second.fillColor}" stroke="${t.preview[1]}" stroke-width="1"/>`).join('')}</svg>
         <small>${t.name}</small></button>`).join('')}</div></section>
-      <section><h4>الخلفية</h4><div class="swatches" data-k="backgroundColor">${['', '#ffffff', '#f6f7fb', '#fff8f0', '#f0fbf8', '#121214', '#0b1220', '#1a1a2e'].map(c => `<button class="sw ${!c ? 'auto' : ''} ${(ov.backgroundColor || '') === c ? 'on' : ''}" data-v="${c}" style="--c:${c || cur.config.backgroundColor}" title="${c ? c : 'حسب السمة'}"></button>`).join('')}<label class="sw pick"><input type="color" value="${ov.backgroundColor || '#ffffff'}"></label></div></section>
-      <section><h4>نمط الخطوط</h4><div class="seg">${LINE_STYLES.map(l => `<button class="seg-b ${(ov.lineStyle || cur.config.lineStyle) === l.id ? 'on' : ''}" data-line="${l.id}">${l.name}</button>`).join('')}</div>
-        <label class="check"><input type="checkbox" class="rainbow" ${settings().rainbowLines ? 'checked' : ''}><span>فروع بألوان قوس قزح</span></label>
-        <label class="check"><input type="checkbox" class="marker" ${(ov.showLineMarker ?? cur.config.showLineMarker) ? 'checked' : ''}><span>أسهم على الخطوط</span></label>
+      <section><h4>${_t('الخلفية')}</h4><div class="swatches" data-k="backgroundColor">${['', '#ffffff', '#f6f7fb', '#fff8f0', '#f0fbf8', '#121214', '#0b1220', '#1a1a2e'].map(c => `<button class="sw ${!c ? 'auto' : ''} ${(ov.backgroundColor || '') === c ? 'on' : ''}" data-v="${c}" style="--c:${c || cur.config.backgroundColor}" title="${c ? c : _t('حسب السمة')}"></button>`).join('')}<label class="sw pick"><input type="color" value="${ov.backgroundColor || '#ffffff'}"></label></div></section>
+      <section><h4>${_t('نمط الخطوط')}</h4><div class="seg">${LINE_STYLES.map(l => `<button class="seg-b ${(ov.lineStyle || cur.config.lineStyle) === l.id ? 'on' : ''}" data-line="${l.id}">${l.name}</button>`).join('')}</div>
+        <label class="check"><input type="checkbox" class="rainbow" ${settings().rainbowLines ? 'checked' : ''}><span>${_t('فروع بألوان قوس قزح')}</span></label>
+        <label class="check"><input type="checkbox" class="marker" ${(ov.showLineMarker ?? cur.config.showLineMarker) ? 'checked' : ''}><span>${_t('أسهم على الخطوط')}</span></label>
       </section>`
     const setOv = (k, v) => { sh.themeOverride = { ...(sh.themeOverride || {}) }; if (v === '' || v == null) delete sh.themeOverride[k]; else sh.themeOverride[k] = v; this.applyTheme() }
     body.onclick = e => {
@@ -144,8 +145,8 @@ export class StylePanel {
   // ---------- التخطيط ----------
   renderLayout(body) {
     const cur = this.mm.getLayout()
-    body.innerHTML = `<section><h4>نوع التخطيط</h4><div class="layout-grid">${LAYOUTS.map(l => `<button class="layout-b ${l.id === cur ? 'on' : ''}" data-id="${l.id}"><span class="lay lay-${l.id}">${layoutSvg(l.id)}</span><small>${l.name}</small></button>`).join('')}</div></section>
-      <p class="muted-p small">كل التخطيطات مجانية. نفس البيانات تتحول فوراً لأي شكل.</p>`
+    body.innerHTML = `<section><h4>${_t('نوع التخطيط')}</h4><div class="layout-grid">${LAYOUTS.map(l => `<button class="layout-b ${l.id === cur ? 'on' : ''}" data-id="${l.id}"><span class="lay lay-${l.id}">${layoutSvg(l.id)}</span><small>${l.name}</small></button>`).join('')}</div></section>
+      <p class="muted-p small">${_t('كل التخطيطات مجانية. نفس البيانات تتحول فوراً لأي شكل.')}</p>`
     body.onclick = e => {
       const b = e.target.closest('.layout-b'); if (!b) return
       this.mm.setLayout(b.dataset.id); this.e.markDirtyQuiet(); setTimeout(() => this.mm.view.fit(), 80)
@@ -157,10 +158,10 @@ export class StylePanel {
   renderIcons(body) {
     const nodes = this.e.active
     const cur = nodes[0]?.getData('icon') || []
-    body.innerHTML = (nodes.length ? '' : `<div class="p-empty small"><p>حدد عقدة أولاً</p></div>`) + nodeIconList.filter(g => ICON_GROUPS[g.type]).map(g => `<section><h4>${ICON_GROUPS[g.type]}</h4><div class="icon-grid">${g.list.map(i => {
+    body.innerHTML = (nodes.length ? '' : `<div class="p-empty small"><p>${_t('حدد عقدة أولاً')}</p></div>`) + nodeIconList.filter(g => ICON_GROUPS[g.type]).map(g => `<section><h4>${ICON_GROUPS[g.type]}</h4><div class="icon-grid">${g.list.map(i => {
       const id = g.type + '_' + i.name
       return `<button class="icon-b ${cur.includes(id) ? 'on' : ''}" data-id="${id}" data-type="${g.type}" ${nodes.length ? '' : 'disabled'}>${i.icon}</button>`
-    }).join('')}</div></section>`).join('') + `<button class="btn sm ghost clear-ic" ${nodes.length ? '' : 'disabled'}>${icon('close', 14)}<span>إزالة كل الأيقونات</span></button>`
+    }).join('')}</div></section>`).join('') + `<button class="btn sm ghost clear-ic" ${nodes.length ? '' : 'disabled'}>${icon('close', 14)}<span>${_t('إزالة كل الأيقونات')}</span></button>`
     body.onclick = e => {
       if (e.target.closest('.clear-ic')) { this.e.active.forEach(n => this.mm.execCommand('SET_NODE_ICON', n, [])); this.render(); return }
       const b = e.target.closest('.icon-b'); if (!b) return
@@ -177,16 +178,16 @@ export class StylePanel {
   // ---------- الملاحظة ----------
   renderNote(body) {
     const n = this.e.active[0]
-    if (!n) { body.innerHTML = `<div class="p-empty">${icon('note', 40)}<p>حدد عقدة حتى تكتب ملاحظة عليها</p></div>`; return }
-    body.innerHTML = `<div class="note-for">على: <b>${esc(stripTags(n.getData('text')))}</b></div>
+    if (!n) { body.innerHTML = `<div class="p-empty">${icon('note', 40)}<p>${_t('حدد عقدة حتى تكتب ملاحظة عليها')}</p></div>`; return }
+    body.innerHTML = `<div class="note-for">${_t('على:')} <b>${esc(stripTags(n.getData('text')))}</b></div>
       <div class="rt-bar">
-        <button data-c="bold" title="عريض"><b>B</b></button><button data-c="italic" title="مائل"><i>I</i></button><button data-c="underline" title="تسطير"><u>U</u></button>
-        <button data-c="hiliteColor" data-v="#fff3a3" title="تمييز">${icon('brush', 15)}</button>
-        <button data-c="insertUnorderedList" title="قائمة">${icon('list', 15)}</button><button data-c="insertOrderedList" title="قائمة مرقّمة">1.</button>
-        <button data-c="removeFormat" title="إزالة التنسيق">${icon('close', 14)}</button>
+        <button data-c="bold" title="${_t('عريض')}"><b>B</b></button><button data-c="italic" title="${_t('مائل')}"><i>I</i></button><button data-c="underline" title="${_t('تسطير')}"><u>U</u></button>
+        <button data-c="hiliteColor" data-v="#fff3a3" title="${_t('تمييز')}">${icon('brush', 15)}</button>
+        <button data-c="insertUnorderedList" title="${_t('قائمة')}">${icon('list', 15)}</button><button data-c="insertOrderedList" title="${_t('قائمة مرقّمة')}">1.</button>
+        <button data-c="removeFormat" title="${_t('إزالة التنسيق')}">${icon('close', 14)}</button>
       </div>
-      <div class="rt" contenteditable="true" dir="auto" data-ph="اكتب ملاحظتك… (تنحفظ تلقائياً)">${n.getData('note') || ''}</div>
-      <div class="muted small">Shift + Enter لسطر جديد · Esc للإغلاق</div>`
+      <div class="rt" contenteditable="true" dir="auto" data-ph="${_t('اكتب ملاحظتك… (تنحفظ تلقائياً)')}">${n.getData('note') || ''}</div>
+      <div class="muted small">${_t('Shift + Enter لسطر جديد · Esc للإغلاق')}</div>`
     const rt = $('.rt', body)
     const saveNote = debounce(() => { const html = rt.innerHTML.replace(/<br>$/, '').trim(); this.mm.execCommand('SET_NODE_NOTE', n, rt.textContent.trim() ? html : '') }, 400)
     rt.oninput = saveNote
@@ -198,23 +199,23 @@ export class StylePanel {
 
   // ---------- الإصدارات ----------
   async renderHistory(body) {
-    body.innerHTML = `<div class="ver-new"><input class="inp vname" placeholder="اسم النسخة (اختياري)"><button class="btn primary sm vsave">${icon('save', 15)}<span>إضافة</span></button></div><div class="ver-list"><span class="spinner"></span></div>`
-    $('.vsave', body).onclick = async () => { await this.e.saveVersion($('.vname', body).value.trim() || 'نسخة يدوية', true); this.render() }
+    body.innerHTML = `<div class="ver-new"><input class="inp vname" placeholder="${_t('اسم النسخة (اختياري)')}"><button class="btn primary sm vsave">${icon('save', 15)}<span>${_t('إضافة')}</span></button></div><div class="ver-list"><span class="spinner"></span></div>`
+    $('.vsave', body).onclick = async () => { await this.e.saveVersion($('.vname', body).value.trim() || _t('نسخة يدوية'), true); this.render() }
     const list = await platform.versions.list(this.e.doc.id)
     $('.ver-list', body).innerHTML = list.length ? list.map(v => `<div class="ver ${v.manual ? 'manual' : ''}">
-      <div><b>${esc(v.name || (v.manual ? 'نسخة' : 'حفظ تلقائي'))}</b><small>${fmtDate(v.time)}</small></div>
-      <button class="btn sm restore" data-f="${esc(v.file)}">استرجاع</button><button class="icon-btn del" data-f="${esc(v.file)}" title="حذف">${icon('trash', 15)}</button></div>`).join('')
-      : `<div class="p-empty small"><p>ماكو نسخ بعد. النسخ التلقائية تنحفظ كل ${settings().versionEveryMin || 10} دقائق من التعديل.</p></div>`
+      <div><b>${esc(v.name || (v.manual ? _t('نسخة') : _t('حفظ تلقائي')))}</b><small>${fmtDate(v.time)}</small></div>
+      <button class="btn sm restore" data-f="${esc(v.file)}">${_t('استرجاع')}</button><button class="icon-btn del" data-f="${esc(v.file)}" title="${_t('حذف')}">${icon('trash', 15)}</button></div>`).join('')
+      : `<div class="p-empty small"><p>${_t('ماكو نسخ بعد. النسخ التلقائية تنحفظ كل')} ${settings().versionEveryMin || 10} ${_t('دقائق من التعديل.')}</p></div>`
     body.onclick = async e => {
       const r = e.target.closest('.restore'); if (r) return this.e.restoreVersion(r.dataset.f)
-      const d = e.target.closest('.del'); if (d && await confirmBox('حذف هذه النسخة؟', { danger: true, okLabel: 'حذف' })) { await platform.versions.remove(this.e.doc.id, d.dataset.f); this.render() }
+      const d = e.target.closest('.del'); if (d && await confirmBox(_t('حذف هذه النسخة؟'), { danger: true, okLabel: _t('حذف') })) { await platform.versions.remove(this.e.doc.id, d.dataset.f); this.render() }
     }
   }
 
   // ---------- الدردشة ----------
   renderChat(body) {
-    body.innerHTML = `${this.e.providerLine()}<div class="chat-list">${this.chat.length ? '' : `<div class="bubble ai">أهلاً! أنا مساعد IBRA MIND. اسألني أي شي عن خريطتك: لخّصها، اقترح فروع، أو اشرح فكرة.</div>`}${this.chat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ai'}">${esc(m.content)}</div>`).join('')}</div>
-      <div class="chat-in"><textarea rows="2" placeholder="اكتب سؤالك…"></textarea><button class="btn primary sm send">${icon('chevronLeft', 16)}</button></div>`
+    body.innerHTML = `${this.e.providerLine()}<div class="chat-list">${this.chat.length ? '' : `<div class="bubble ai">${_t('أهلاً! أنا مساعد IBRA MIND. اسألني أي شي عن خريطتك: لخّصها، اقترح فروع، أو اشرح فكرة.')}</div>`}${this.chat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ai'}">${esc(m.content)}</div>`).join('')}</div>
+      <div class="chat-in"><textarea rows="2" placeholder="${_t('اكتب سؤالك…')}"></textarea><button class="btn primary sm send">${icon('chevronLeft', 16)}</button></div>`
     const list = $('.chat-list', body), ta = $('textarea', body)
     list.scrollTop = list.scrollHeight
     const send = async () => {

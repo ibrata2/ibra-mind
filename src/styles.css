@@ -455,3 +455,32 @@ body.dropping::after { content: "أفلت الملف هنا للاستيراد";
 .doc-thumb.has-img { padding: 0; overflow: hidden; background: #fff !important; }
 .doc-thumb.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .doc.list .doc-thumb.has-img img { object-fit: contain; }
+
+/* ---------- اختيار اللغة أول تشغيل ---------- */
+.lang-pick { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 80% 10%, rgba(230,0,18,.18), transparent 45%), var(--bg); }
+.lang-card { width: min(520px, 100%); border-radius: 26px; padding: 34px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lang-card img { width: 92px; height: 92px; border-radius: 24px; box-shadow: 0 14px 40px rgba(0,0,0,.25); }
+.lang-card h1 { font-size: 30px; letter-spacing: 1px; margin: 4px 0 0; }
+.lang-card p { margin: 0; font-weight: 700; font-size: 17px; line-height: 1.6; } .lang-card p span { font-weight: 600; color: var(--muted); font-size: 15px; }
+.lang-card p.small { font-weight: 500; font-size: 12px; margin-top: 6px; }
+.lang-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 8px; }
+.lang-b { border: 1.5px solid var(--line2); background: var(--panel-solid); color: var(--text); border-radius: 16px; padding: 18px 10px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; font-family: inherit; transition: .18s; }
+.lang-b b { font-size: 20px; } .lang-b small { color: var(--muted); font-size: 12px; }
+.lang-b:hover { border-color: var(--acc); background: var(--acc-soft); transform: translateY(-2px); }
+
+/* ---------- الواجهة الإنكليزية (من اليسار لليمين) ---------- */
+html[dir="ltr"] .side { margin: 12px 0 12px 12px; }
+html[dir="ltr"] .side-foot .dev { text-align: right; }
+html[dir="ltr"] .ss-nav.prev { right: auto; left: 12px; } html[dir="ltr"] .ss-nav.next { left: auto; right: 12px; }
+html[dir="ltr"] .ss-offline { left: auto; right: 12px; }
+html[dir="ltr"] .ed-sheets { right: auto; left: 12px; }
+html[dir="ltr"] .ed-view { left: auto; right: 12px; }
+html[dir="ltr"] .ed-panel { left: auto; right: 12px; }
+html[dir="ltr"] .p-close { left: auto; right: 8px; }
+html[dir="ltr"] .ed-outline { right: auto; left: 12px; }
+html[dir="ltr"] .editor[data-view="outline"] .ed-outline { left: 12px; right: 12px; }
+html[dir="ltr"] .editor[data-view="split"] .ed-canvas { right: 0; left: calc(min(560px, 46vw) + 24px); }
+html[dir="ltr"] .smm-richtext-node-edit-wrap .ql-editor { direction: ltr; text-align: left; }
+html[dir="ltr"] .smm-node-note-content-wrap { direction: ltr; }
+html[dir="ltr"] .p-tabs { padding: 10px 46px 0 12px; }
+.btn { white-space: nowrap; }
