@@ -19,7 +19,7 @@ import RainbowLines from 'simple-mind-map/src/plugins/RainbowLines.js'
 import { $, $$, el, esc, toast, menu, modal, promptBox, confirmBox, debounce, fmtDate } from '../ui/dom.js'
 import { icon } from '../ui/icons.js'
 import { platform } from '../core/platform.js'
-import { saveDoc, stripHtml, uid } from '../core/store.js'
+import { saveDoc, stripHtml, uid, updateMeta } from '../core/store.js'
 import { settings } from '../core/settings.js'
 import { THEMES, themeById, RAINBOW } from './themes.js'
 import { exportMap, toMarkdown, treeToSmm } from './io.js'
@@ -42,6 +42,8 @@ export const newMapContent = (rootText = 'الفكرة الرئيسية', themeI
   if (!themeId && s.randomThemeOnNew) tid = THEMES[Math.floor(Math.random() * THEMES.length)].id
   return { current: 0, sheets: [{ id: uid(6), name: 'لوحة 1', themeId: tid, data: { layout: layout || s.defaultLayout, root: { data: { text: rootText }, children: [] } } }] }
 }
+
+const FRAME_STYLE = { strokeColor: '#E60012', fill: 'rgba(230,0,18,0.04)', textFill: '#E60012', color: '#fff', fontFamily: 'Cairo, Tahoma, sans-serif', fontWeight: 'bold', radius: 12, strokeWidth: 2, strokeDasharray: '6,4', textAlign: 'right', textFillRadius: 8, textFillPadding: [6, 4, 6, 4] }
 
 const TOOLS = [
   { id: 'child', icon: 'child', tip: 'عقدة فرعية|Tab|أضف عقدة تحت العقدة المحددة', needNode: true },
@@ -135,8 +137,8 @@ export class Editor {
       layout: data.layout || s.defaultLayout,
       theme: 'default',
       themeConfig: { ...theme.config, ...(this.sheet.themeOverride || {}) },
-      viewData: data.view || null,
-      fit: !data.view,
+      viewData: null,
+      fit: true,
       readonly: false,
       enableShortcutOnlyWhenMouseInSvg: true,
       defaultInsertSecondLevelNodeText: 'فرع رئيسي',
@@ -256,7 +258,19 @@ export class Editor {
     await platform.versions.save(this.doc.id, { time: Date.now(), name, manual, title: this.doc.title, content: JSON.parse(JSON.stringify(this.doc.content)) })
     if (manual) toast('انحفظت نسخة ' + (name ? '«' + name + '»' : ''), 'ok')
   }
+  async makeThumb() {
+    try {
+      const url = await this.mm.export('png', false, 'thumb', false, null, false)
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url })
+      const W = 360, H = 200, c = document.createElement('canvas'); c.width = W; c.height = H
+      const ctx = c.getContext('2d'); ctx.fillStyle = themeById(this.doc.content.sheets[0].themeId).config.backgroundColor || '#fff'; ctx.fillRect(0, 0, W, H)
+      const k = Math.min(W / img.width, H / img.height) * 0.92
+      ctx.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k)
+      await updateMeta(this.doc.id, { thumb: c.toDataURL('image/jpeg', 0.72) })
+    } catch (e) { console.warn('thumb', e) }
+  }
   async close() {
+    if (this.sheetIdx === 0 || this.doc.content.sheets.length === 1) await this.makeThumb()
     await this.persist({ force: this.dirty })
     if (this.dirty === false) await this.saveVersion('', false).catch(() => {})
     try { this.mm.destroy() } catch {}
@@ -321,7 +335,7 @@ export class Editor {
       case 'text': return this.panel.open('node', 'text')
       case 'insert': return this.insertMenu(btn)
       case 'task': return this.taskDialog(node)
-      case 'boundary': return mm.outerFrame.addOuterFrame([], { text: 'عنوان الحد' })
+      case 'boundary': return mm.outerFrame.addOuterFrame([], { text: 'عنوان الحد', ...FRAME_STYLE })
       case 'summary': return this.exec('ADD_GENERALIZATION')
       case 'relation': toast('اضغط على العقدة الثانية حتى ترسم العلاقة', 'info'); return mm.associativeLine.createLineFromActiveNode()
       case 'present': return this.present()
@@ -445,6 +459,7 @@ export class Editor {
       if (!kids.length) throw new Error('ما رجع أفكار جديدة')
       this.exec('INSERT_MULTI_CHILD_NODE', [node], kids)
       this.exec('SET_NODE_EXPAND', node, true)
+      setTimeout(() => { try { this.mm.renderer.moveNodeToCenter(node) } catch {} }, 300)
       toast(`انضافت ${kids.length} عقد`, 'ok')
     } catch (e) { toast(e.message, 'err', 6000) } finally { busy.remove() }
   }
@@ -605,6 +620,8 @@ export class Editor {
       else if (ctrl && k === '0') { e.preventDefault(); this.mm.view.fit() }
     }
     document.addEventListener('keydown', this.keyHandler)
+    const shiftAsCtrl = e => { if (e.shiftKey && !e.ctrlKey) try { Object.defineProperty(e, 'ctrlKey', { get: () => true }) } catch {} }
+    ;['mousedown', 'mouseup', 'click'].forEach(t => this.host.addEventListener(t, shiftAsCtrl, true))
     this.resizeObs = new ResizeObserver(debounce(() => this.mm && this.mm.resize(), 80))
     this.resizeObs.observe($('.ed-canvas', ed))
   }
@@ -636,7 +653,7 @@ export function shortcutsDialog() {
     ['Space', 'طي/توسيع الفرع'], ['Ctrl + Z / Ctrl + Y', 'تراجع / إعادة'], ['Ctrl + C / X / V', 'نسخ / قص / لصق'], ['Ctrl + A', 'تحديد الكل'],
     ['Ctrl + G', 'نسخ التنسيق'], ['Ctrl + Alt + B', 'حدّ'], ['Ctrl + Alt + T', 'ملخّص'], ['F4', 'علاقة'], ['Ctrl + F', 'بحث واستبدال'],
     ['Ctrl + = / -', 'تكبير / تصغير'], ['Ctrl + 0', 'ملاءمة الشاشة'], ['F5', 'عرض تقديمي'], ['F11', 'وضع التركيز'], ['Ctrl + S', 'حفظ فوري'],
-    ['الأسهم', 'التنقل بين العقد'], ['Ctrl + سحب', 'تحديد عدة عقد'], ['زر الفأرة الأيمن + سحب', 'تحديد بمستطيل']
+    ['الأسهم', 'التنقل بين العقد'], ['Shift / Ctrl + نقر', 'تحديد عدة عقد'], ['زر الفأرة الأيمن + سحب', 'تحديد بمستطيل']
   ]
   modal({ title: 'اختصارات لوحة المفاتيح', body: `<div class="keys">${rows.map(([k, d]) => `<div class="key-row"><span>${esc(d)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div>` })
 }

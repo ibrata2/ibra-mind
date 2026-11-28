@@ -451,3 +451,7 @@ body.dropping::after { content: "أفلت الملف هنا للاستيراد";
   .ed-file { max-width: 26vw; } .title-inp { width: 140px; }
 }
 .ed-tools .btn, .ed-tools .sel { flex-shrink: 0; }
+
+.doc-thumb.has-img { padding: 0; overflow: hidden; background: #fff !important; }
+.doc-thumb.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.doc.list .doc-thumb.has-img img { object-fit: contain; }

@@ -66,7 +66,7 @@ export async function importFlow(files) {
 function docCard(d, mode) {
   const isFlow = d.type === 'flowchart'
   return `<div class="doc ${mode}" data-id="${d.id}" tabindex="0">
-    <div class="doc-thumb ${isFlow ? 'flow' : ''}">${icon(isFlow ? 'flow' : 'mindmap', 34)}${d.favorite ? `<span class="fav">${icon('star', 14)}</span>` : ''}</div>
+    <div class="doc-thumb ${isFlow ? 'flow' : ''} ${d.thumb ? 'has-img' : ''}">${d.thumb ? `<img src="${d.thumb}" alt="">` : icon(isFlow ? 'flow' : 'mindmap', 34)}${d.favorite ? `<span class="fav">${icon('star', 14)}</span>` : ''}</div>
     <div class="doc-info"><b class="doc-title">${esc(d.title)}</b>
       <small>${isFlow ? 'مخطط انسيابي' : `خريطة · ${d.nodes || 0} عقدة`} · ${fmtDate(d.updatedAt)}</small>
       ${mode === 'list' ? `<span class="doc-prev">${esc((d.preview || '').slice(0, 140))}</span>` : ''}</div>
