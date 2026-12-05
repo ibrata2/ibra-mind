@@ -1,0 +1,67 @@
+==================================================
+   تعليمات التنصيب  —  IBRA MIND {VERSION}
+==================================================
+
+المتطلبات: ويندوز 10 أو 11 (64-bit)
+
+الخطوات:
+1) فك الضغط عن هذا الملف أولاً
+   (كليك يمين على الملف المضغوط ← استخراج الكل / Extract All)
+   لا تشغّل المثبّت من داخل الملف المضغوط مباشرة.
+
+2) شغّل الملف:
+   {SETUP}
+
+3) إذا طلعت نافذة زرقاء "Windows protected your PC":
+   اضغط "More info" (معلومات إضافية) ← ثم "Run anyway" (تشغيل على أي حال).
+   هاي الرسالة تطلع لأي برنامج جديد ما عنده شهادة توقيع مدفوعة،
+   والبرنامج آمن ومن موقعي الرسمي.
+
+4) اختار مكان التنصيب (أو خلّيه مثل ما هو) واضغط تنصيب.
+
+5) راح ينضاف اختصار على سطح المكتب وبقائمة ابدأ باسم IBRA MIND.
+
+6) أول تشغيل: اختار لغة البرنامج (العربية أو English).
+   تكدر تغيّرها بعدين من: الإعدادات ← المظهر ← اللغة.
+
+التحديث لنسخة جديدة:
+   نصّب النسخة الجديدة فوك القديمة مباشرة، وملفاتك تبقى مثل ما هي.
+   ملفاتك محفوظة بمجلد: المستندات\IBRA MIND
+
+حذف البرنامج:
+   الإعدادات ← التطبيقات ← IBRA MIND ← إلغاء التثبيت.
+
+مشكلة أو سؤال؟ راسلني على تيليكرام: https://t.me/ibraprogram
+
+--------------------------------------------------
+تريد برنامج أو تطبيق؟ اطلبه من هنا:
+https://ibraprogram.netlify.app/requests
+--------------------------------------------------
+
+
+==================================================
+   Installation  —  IBRA MIND {VERSION}
+==================================================
+
+Requirements: Windows 10 or 11 (64-bit)
+
+1) Extract this zip first (right-click → Extract All).
+   Don't run the installer from inside the zip.
+2) Run: {SETUP}
+3) If a blue "Windows protected your PC" window appears:
+   click "More info" → "Run anyway". This appears for any new app
+   without a paid signing certificate; the app is safe and comes from
+   my official website.
+4) Choose the install location (or keep the default) and click Install.
+5) A shortcut named IBRA MIND is added to the desktop and Start menu.
+6) First launch: choose your language (English or Arabic).
+   You can change it later in Settings → Appearance → Language.
+
+Updating: install the new version over the old one; your files stay.
+Your files are saved in: Documents\IBRA MIND
+Uninstall: Settings → Apps → IBRA MIND → Uninstall.
+
+Questions? Telegram: https://t.me/ibraprogram
+Want an app? Request it: https://ibraprogram.netlify.app/requests
+
+Developed by Ibrahim Al-Khazraji — https://ibraprogram.netlify.app/

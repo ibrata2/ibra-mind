@@ -1,0 +1,55 @@
+==================================================
+   IBRA MIND  —  الإصدار {VERSION}
+   استوديو الخرائط الذهنية والتفكير البصري
+==================================================
+
+أهلاً وسهلاً بيك 🌹
+
+شكراً لتحميلك IBRA MIND.
+برنامج مجاني بالكامل لويندوز، يحوّل أي فكرة أو ملف إلى خريطة ذهنية
+مرتّبة بالذكاء الاصطناعي: اكتب الموضوع، أو ارفع PDF أو Word أو صورة
+أو رابط، والخريطة تنرسم قدامك.
+
+• ذكاء اصطناعي مجاني بدون مفتاح
+• 10 تخطيطات و12 سمة
+• اختبارات وبطاقات تعليمية من خريطتك
+• عرض تقديمي ومخططات انسيابية
+• تصدير PNG و PDF و Word و XMind وغيرها
+• عربي و English
+• بدون حساب وبدون حدود — ملفاتك على حاسبتك
+
+--------------------------------------------------
+المطور
+--------------------------------------------------
+برمجة وتطوير: ابراهيم الخزرجي
+
+موقع برامجي:   https://ibraprogram.netlify.app/
+تيليكرام:      https://t.me/ibraprogram
+تيك توك:       ibraprogram
+
+--------------------------------------------------
+تريد برنامج أو تطبيق؟
+--------------------------------------------------
+إذا عندك فكرة برنامج أو تطبيق تحتاجه، اطلبه من صفحة طلبات التطبيقات
+بموقعي، وأقرب طلب ينفّذ يوصلك:
+https://ibraprogram.netlify.app/requests
+
+
+==================================================
+   IBRA MIND  —  Version {VERSION}
+   Mind mapping & visual thinking studio
+==================================================
+
+Welcome, and thank you for downloading IBRA MIND!
+A 100% free Windows app that turns any idea or file into an organized
+mind map with AI: type a topic, or drop in a PDF, Word file, image or
+link, and watch the map build itself.
+
+Developer: Ibrahim Al-Khazraji
+My apps website:  https://ibraprogram.netlify.app/
+Telegram:         https://t.me/ibraprogram
+TikTok:           ibraprogram
+
+Want an app?
+Have an idea for an app or program you need? Request it here:
+https://ibraprogram.netlify.app/requests

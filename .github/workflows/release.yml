@@ -21,11 +21,15 @@ jobs:
       - run: npm ci
       - name: Build installer
         run: npm run dist:win
+      - name: Build zip package (installer + welcome + install guide)
+        run: python release-kit/make_zip.py
       - name: Keep installer as artifact
         uses: actions/upload-artifact@v4
         with:
           name: IBRA-MIND-Setup
-          path: release/*.exe
+          path: |
+            release/*.exe
+            release/*.zip
           retention-days: 30
       - name: Publish GitHub Release
         shell: pwsh
@@ -35,8 +39,9 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $tag = "v$version"
           $exe = Get-ChildItem release/*.exe | Select-Object -First 1
+          $zip = Get-ChildItem release/*.zip | Select-Object -First 1
           $notes = "IBRA MIND $version — استوديو الخرائط الذهنية والتفكير البصري. مجاني بالكامل لويندوز 10/11 (64-bit)."
           gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) { gh release upload $tag "$($exe.FullName)" --clobber }
-          else { gh release create $tag "$($exe.FullName)" --title "IBRA MIND $version" --notes $notes --latest --target $env:GITHUB_SHA }
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag "$($exe.FullName)" "$($zip.FullName)" --clobber }
+          else { gh release create $tag "$($exe.FullName)" "$($zip.FullName)" --title "IBRA MIND $version" --notes $notes --latest --target $env:GITHUB_SHA }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
